@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yuki-portfolio-v1';
+const CACHE_NAME = 'yuki-portfolio-v2';
 const scopePath = new URL(self.registration.scope).pathname;
 const withScope = (path) => `${scopePath}${path.replace(/^\/+/, '')}`;
 const STATIC_CACHE = [
@@ -33,6 +33,12 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  // Cache APIはhttp(s)のGETしか扱えないため、拡張機能(chrome-extension:)やPOST等は素通りさせる
+  const { protocol } = new URL(event.request.url);
+  if ((protocol !== 'http:' && protocol !== 'https:') || event.request.method !== 'GET') {
+    return;
+  }
+
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
@@ -55,7 +61,9 @@ self.addEventListener('fetch', (event) => {
 
           const responseToCache = response.clone();
           caches.open(CACHE_NAME)
-            .then(cache => cache.put(event.request, responseToCache));
+            .then(cache => cache.put(event.request, responseToCache))
+            // キャッシュ保存の失敗はレスポンス返却に影響しないため握りつぶす
+            .catch(() => {});
 
           return response;
         });
