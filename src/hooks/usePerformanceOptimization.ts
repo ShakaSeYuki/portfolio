@@ -1,24 +1,7 @@
 import { useEffect } from 'react';
-import { getPublicAssetPath } from '../utils/assets';
 
 export const usePerformanceOptimization = () => {
   useEffect(() => {
-    // 重要な画像を事前読み込みする
-    const preloadCriticalImages = () => {
-      const criticalImages = [
-        getPublicAssetPath('img/profile.png'),
-        getPublicAssetPath('img/favicon.png'),
-      ];
-
-      criticalImages.forEach((src) => {
-        const link = document.createElement('link');
-        link.rel = 'preload';
-        link.as = 'image';
-        link.href = src;
-        document.head.appendChild(link);
-      });
-    };
-
     // フォント読み込みを最適化する
     const optimizeFontLoading = () => {
       if ('fonts' in document) {
@@ -56,7 +39,6 @@ export const usePerformanceOptimization = () => {
       };
     };
 
-    preloadCriticalImages();
     optimizeFontLoading();
     const cleanup = optimizeScrollPerformance();
 
